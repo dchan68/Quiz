@@ -1,5 +1,6 @@
 import React from "react";
 import { useState } from "react";
+import Results from "./Results";
 
 function Quiz() {
   const questionBank = [
@@ -28,7 +29,7 @@ function Quiz() {
   const initialAnswers = [null, null, null];
 
   const [userAnswers, setUserAnswers] = useState(initialAnswers);
-
+  const [isQuizFinished, setIsQuizFinished] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const selectedAnswer = userAnswers[currentQuestion];
 
@@ -39,7 +40,11 @@ function Quiz() {
   }
 
   function goToNext() {
-    setCurrentQuestion(currentQuestion + 1);
+    if (currentQuestion === questionBank.length - 1) {
+      setIsQuizFinished(true);
+    } else {
+      setCurrentQuestion(currentQuestion + 1);
+    }
   }
 
   function goToPrev() {
@@ -48,11 +53,27 @@ function Quiz() {
     }
   }
 
+  function restartQuiz() {
+    setUserAnswers(initialAnswers);
+    setCurrentQuestion(0);
+    setIsQuizFinished(false);
+  }
+
+  if (isQuizFinished) {
+    return (
+      <Results
+        userAnswers={userAnswers}
+        questionBank={questionBank}
+        restartQuiz={restartQuiz}
+      />
+    );
+  }
+
   return (
     <div>
-      <h1>Question 1</h1>
+      <h1>Question {currentQuestion + 1}</h1>
       <p className="question">{questionBank[currentQuestion].question}</p>
-      {questionBank[0].options.map((option) => {
+      {questionBank[currentQuestion].options.map((option) => {
         return (
           <button
             className={
@@ -65,12 +86,12 @@ function Quiz() {
         );
       })}
 
-      <div className="nav-button">
-        <button onClick={goToNext} disabled={currentQuestion === 0}>
+      <div className="nav-buttons">
+        <button onClick={goToPrev} disabled={currentQuestion === 0}>
           Previous
         </button>
-        <button onClick={goToPrev} disabled={selectedAnswer !== null}>
-          Next
+        <button onClick={goToNext} disabled={selectedAnswer === null}>
+          {currentQuestion === questionBank.length - 1 ? "Finish Quiz" : "Next"}
         </button>
       </div>
     </div>
